@@ -42,8 +42,16 @@ import java.io.IOException
 import java.util.UUID
 import java.util.concurrent.Executors
 
+/** Freshness is measured at the user's tap, never from the cache's creation time. */
+internal object ScreenshotFreshness {
+    const val MAX_AGE_MS = 10_000L
+
+    fun accepts(modified: Long, now: Long): Boolean =
+        modified > 0L && modified <= now && now - modified <= MAX_AGE_MS
+}
+
 /**
- * Explicit rich paste: read a copied image, otherwise the most recent image in the directory the
+ * Explicit rich paste: read a copied image, otherwise a fresh screenshot in the directory the
  * user selected through the system folder picker. No media scanning, network or broad permission.
  * A private cached copy makes URI grants independent of the source provider.
  */
@@ -86,7 +94,11 @@ internal class ScreenshotPaste(private val ime: KineticaIME) {
             val item = clip.getItemAt(0)
             val mime = (0 until clip.description.mimeTypeCount)
                 .map { clip.description.getMimeType(it) }.firstOrNull { it.startsWith("image/") }
-            item.uri?.takeIf { it.scheme == "content" }?.let { Source(it, mime ?: "image/*") }
+            // An image placed in our clipboard during a previous fallback must never bypass the
+            // screenshot age limit (the URI remains recognisable across service restarts).
+            item.uri?.takeIf {
+                it.scheme == "content" && it.authority != ime.packageName + ".slavor.images"
+            }?.let { Source(it, mime ?: "image/*") }
         } else null
 
         val folder = ScreenshotFolderActivity.selectedFolder(ime)
@@ -96,6 +108,7 @@ internal class ScreenshotPaste(private val ime: KineticaIME) {
             return
         }
 
+        val requestedAt = System.currentTimeMillis()
         val token = ++generation
         busy = true
         notice(R.string.image_loading)
@@ -103,7 +116,7 @@ internal class ScreenshotPaste(private val ime: KineticaIME) {
             var staged: Staged? = null
             var error = R.string.image_read_failed
             try {
-                val source = copied ?: folder?.let { newest(it) }
+                val source = copied ?: folder?.let { newest(it, requestedAt) }
                 if (source != null) staged = stage(source)
                 else error = R.string.image_none_found
             } catch (_: SecurityException) {
@@ -124,7 +137,7 @@ internal class ScreenshotPaste(private val ime: KineticaIME) {
                 }
                 if (ready == null) {
                     notice(failure)
-                    if (failure == R.string.image_folder_unavailable || failure == R.string.image_none_found) chooseFolder()
+                    if (failure == R.string.image_folder_unavailable) chooseFolder()
                     return@post
                 }
                 deliver(ready, target, editor.contentMimeTypes ?: emptyArray())
@@ -140,7 +153,7 @@ internal class ScreenshotPaste(private val ime: KineticaIME) {
         }
     }
 
-    private fun newest(folder: Uri): Source? {
+    private fun newest(folder: Uri, requestedAt: Long): Source? {
         val root = DocumentsContract.getTreeDocumentId(folder)
         val children = DocumentsContract.buildChildDocumentsUriUsingTree(folder, root)
         val columns = arrayOf(
@@ -165,6 +178,7 @@ internal class ScreenshotPaste(private val ime: KineticaIME) {
                     !name.startsWith("screen_", ignoreCase = true) &&
                     !name.startsWith("zrzut ekranu", ignoreCase = true)) continue
                 val modified = it.getLong(2)
+                if (!ScreenshotFreshness.accepts(modified, requestedAt)) continue
                 if (modified > latestTime || modified == latestTime && name > latestName) {
                     latestTime = modified
                     latestName = name
