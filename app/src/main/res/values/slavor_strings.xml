@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="action_paste_image">Paste image / latest screenshot</string>
     <string name="image_choose_folder">Choose the Screenshots folder (usually DCIM/Screenshots)</string>
     <string name="image_folder_ready">Folder saved. Return to your chat and tap the image button again.</string>
     <string name="image_folder_unavailable">Cannot read the folder. Please choose Screenshots again.</string>
