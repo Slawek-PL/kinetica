@@ -31,7 +31,6 @@ import android.content.Intent
 import android.net.Uri
 import android.os.SystemClock
 import android.provider.DocumentsContract
-import android.view.inputmethod.InputConnection
 import android.view.inputmethod.InputContentInfo
 import android.webkit.MimeTypeMap
 import android.widget.Toast
@@ -72,7 +71,7 @@ internal class ScreenshotPaste(private val ime: KineticaIME) {
             return
         }
         if (busy) return
-        val target = ime.currentInputConnection ?: return
+        val target = ime.ich.editorToken() ?: return
         val editor = ime.currentInputEditorInfo ?: return
 
         // Clipboard access is limited to this one deliberate tap; images are not recorded in history.
@@ -118,7 +117,7 @@ internal class ScreenshotPaste(private val ime: KineticaIME) {
             ime.mainHandler.post {
                 if (generation == token) busy = false
                 if (generation != token || !ime.isInputViewShown ||
-                    ime.currentInputConnection !== target ||
+                    !ime.ich.isSameEditor(target) ||
                     ime.currentInputEditorInfo?.packageName != editor.packageName) {
                     ready?.file?.delete()
                     return@post
@@ -211,8 +210,8 @@ internal class ScreenshotPaste(private val ime: KineticaIME) {
         }
     }
 
-    private fun deliver(image: Staged, target: InputConnection, accepted: Array<String>) {
-        if (ime.editorState.privateMode || ime.editorState.raw) {
+    private fun deliver(image: Staged, target: Any, accepted: Array<String>) {
+        if (ime.editorState.privateMode || ime.editorState.raw || !ime.ich.isSameEditor(target)) {
             image.file.delete()
             return
         }
@@ -225,19 +224,16 @@ internal class ScreenshotPaste(private val ime: KineticaIME) {
             // This is the standard Android rich-content mechanism. Do not send an unsupported MIME.
             val committed = if (accepted.any { ClipDescription.compareMimeTypes(image.mime, it) }) {
                 try {
-                    target.commitContent(
-                        InputContentInfo(uri, description, null),
-                        InputConnection.INPUT_CONTENT_GRANT_READ_URI_PERMISSION, null,
-                    )
+                    ime.ich.commitImage(target, InputContentInfo(uri, description, null))
                 } catch (_: RuntimeException) { false }
             } else false
-            if (!committed) {
+            if (!committed && ime.ich.isSameEditor(target)) {
                 // Some editors receive images through Paste rather than commitContent. A deliberate
                 // image-paste action can replace the system clipboard, but never sends a message.
                 val clipboard = ime.getSystemService(ClipboardManager::class.java)
                     ?: throw IOException("Clipboard unavailable")
                 clipboard.setPrimaryClip(ClipData.newUri(ime.contentResolver, "Image", uri))
-                val delivered = target.performContextMenuAction(android.R.id.paste)
+                val delivered = ime.ich.pasteImage(target)
                 notice(if (delivered) R.string.image_paste_attempted else R.string.image_paste_failed)
             }
             ime.selectionLedger.expectAny(SystemClock.uptimeMillis())
