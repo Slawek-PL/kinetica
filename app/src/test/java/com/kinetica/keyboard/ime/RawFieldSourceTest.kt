@@ -116,6 +116,14 @@ class RawFieldSourceTest {
     }
 
     @Test
+    fun imageWritesRefuseRawAndChangedEditors() {
+        before(body(helper, "internal fun commitImage("), "if (raw()) return false", "connection()", "ic.commitContent(")
+        before(body(helper, "internal fun pasteImage("), "if (raw()) return false", "connection()", "ic.performContextMenuAction(")
+        assertTrue(body(helper, "internal fun commitImage(").contains("if (ic !== token) return false"))
+        assertTrue(body(helper, "internal fun pasteImage(").contains("if (ic !== token) return false"))
+    }
+
+    @Test
     fun aRawFieldTypesAsPeckMode() {
         val token = body(ime, "override fun onTokenFinalized(")
         before(token, "if (config.peckMode || editorState.raw)", "comp?.onToken(token)", "comp.onToken(token)")
