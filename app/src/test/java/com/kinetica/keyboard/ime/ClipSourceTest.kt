@@ -78,11 +78,29 @@ class ClipSourceTest {
     }
 
     @Test
-    fun noUriIsEverRead() {
+    fun noUriIsEverReadByClipboardHistory() {
         for (src in ImeSources.all() + listOf(ImeSources.Source("ClipVault.kt", vault))) {
             assertFalse(src.name, src.text.contains("coerceToText"))
-            assertFalse(src.name, src.text.contains(".uri"))
+            // Only the explicit image-paste action may inspect image URIs. The history remains text only.
+            if (src.name != "ScreenshotPaste.kt") assertFalse(src.name, src.text.contains(".uri"))
         }
+    }
+
+    @Test
+    fun explicitImagePasteNeverReadsPrivateOrSensitiveClips() {
+        val image = ImeSources.declaring("internal class ScreenshotPaste(").text
+        val paste = body(image, "fun paste()")
+        val read = paste.indexOf("manager?.primaryClip")
+        val privateGate = paste.indexOf("ime.editorState.privateMode || ime.editorState.raw")
+        val sensitive = paste.indexOf("android.content.extra.IS_SENSITIVE")
+        val uri = paste.indexOf("item.uri")
+        assertTrue(privateGate >= 0 && privateGate < read)
+        assertTrue(read < sensitive && sensitive < uri)
+        assertTrue(paste.substring(sensitive, uri).contains("return"))
+        assertTrue(paste.contains("hasMimeType(\"image/*\")"))
+        assertFalse(image.contains("addPrimaryClipChangedListener"))
+        assertFalse(image.contains("ClipVault.keep("))
+        assertTrue(body(image, "private fun deliver(").contains("ime.editorState.privateMode || ime.editorState.raw"))
     }
 
     @Test
