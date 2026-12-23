@@ -334,6 +334,7 @@ class KineticaIME : InputMethodService(), GestureEngine.Listener, WordComposer.C
     }
 
     override fun onDestroy() {
+        commands.screenshotPaste.destroy()
         prefListener?.let {
             PreferenceManager.getDefaultSharedPreferences(this)
                 .unregisterOnSharedPreferenceChangeListener(it)
@@ -457,6 +458,7 @@ class KineticaIME : InputMethodService(), GestureEngine.Listener, WordComposer.C
 
     override fun onStartInput(attribute: EditorInfo?, restarting: Boolean) {
         super.onStartInput(attribute, restarting)
+        commands.screenshotPaste.cancel()
         // Ctrl held for the next key, and Select, belong to the field they were set in.
         if (!restarting) {
             commands.ctrlPending = false
@@ -550,6 +552,7 @@ class KineticaIME : InputMethodService(), GestureEngine.Listener, WordComposer.C
     }
 
     override fun onFinishInput() {
+        commands.screenshotPaste.cancel()
         commit.abandonWord()
         composer?.reset()
         // A notice belongs to the field it was shown in, not to the next one.
