@@ -180,6 +180,9 @@ enum class EditorAction(val output: String) {
 
     /** The clipboard history in the bar's place, a tap pasting a clip; closed again if it is up. */
     CLIPS("${ACTION_PREFIX}clips"),
+
+    /** Explicitly insert an image from the clipboard or the chosen screenshot folder. */
+    PASTE_IMAGE("${ACTION_PREFIX}paste_image"),
     ;
 
     companion object {
@@ -193,7 +196,7 @@ enum class EditorAction(val output: String) {
          * word before the trigger, never on the expansion.
          */
         val NOT_EXPANSION_TARGETS: Set<EditorAction> =
-            setOf(EXPANDIFY, RETYPE, UNDO, REDO, CASE_LOWER, CASE_TITLE, CASE_UPPER)
+            setOf(EXPANDIFY, RETYPE, UNDO, REDO, CASE_LOWER, CASE_TITLE, CASE_UPPER, PASTE_IMAGE)
 
         /** The action [output] names, or null when it is ordinary text. */
         fun of(output: String): EditorAction? {
