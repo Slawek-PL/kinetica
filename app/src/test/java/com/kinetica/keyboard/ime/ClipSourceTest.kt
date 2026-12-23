@@ -104,6 +104,29 @@ class ClipSourceTest {
     }
 
     @Test
+    fun screenshotAgeLimitIncludesTenSecondsButNoOlderOrUnknownTime() {
+        val now = 1_000_000L
+        assertTrue(ScreenshotFreshness.accepts(now, now))
+        assertTrue(ScreenshotFreshness.accepts(now - 9_999L, now))
+        assertTrue(ScreenshotFreshness.accepts(now - 10_000L, now))
+        assertFalse(ScreenshotFreshness.accepts(now - 10_001L, now))
+        assertFalse(ScreenshotFreshness.accepts(0L, now))
+        assertFalse(ScreenshotFreshness.accepts(now + 1L, now))
+    }
+
+    @Test
+    fun folderFallbackRejectsOldAndRecycledImages() {
+        val image = ImeSources.declaring("internal class ScreenshotPaste(").text
+        val paste = body(image, "fun paste()")
+        assertTrue(paste.contains("it.authority != ime.packageName + \".slavor.images\""))
+        assertTrue(paste.contains("newest(it, requestedAt)"))
+        val newest = body(image, "private fun newest(")
+        val guard = newest.indexOf("!ScreenshotFreshness.accepts(modified, requestedAt)")
+        assertTrue(guard >= 0 && guard < newest.indexOf("newest = Source("))
+        assertFalse(paste.contains("failure == R.string.image_none_found) chooseFolder()"))
+    }
+
+    @Test
     fun noPaneAndNoPasteInAPasswordField() {
         val open = body(keeper, "fun open(src: String)")
         assertTrue(open.contains("val pane = ClipIntake.paneFor(ime.editorState.privateMode, ime.config.clipHistory)"))
