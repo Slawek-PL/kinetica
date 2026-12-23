@@ -35,6 +35,7 @@ object ActionLabels {
 
     /** String resource naming [action]. Exhaustive, so a new action cannot skip a label. */
     fun labelRes(action: EditorAction): Int = when (action) {
+        EditorAction.PASTE_IMAGE -> R.string.action_paste_image
         EditorAction.PASTE -> R.string.chord_kind_paste
         EditorAction.COPY -> R.string.chord_kind_copy
         EditorAction.CUT -> R.string.chord_kind_cut
@@ -136,7 +137,7 @@ object ActionLabels {
         EditorAction.TOGGLE_TYPING_SPEED, EditorAction.TOGGLE_PECK_MODE, EditorAction.CTRL_NEXT,
         EditorAction.CASE_LOWER, EditorAction.CASE_TITLE, EditorAction.CASE_UPPER,
         EditorAction.DICTATE, EditorAction.EMOJI_SEARCH, EditorAction.EDIT_PAGE, EditorAction.SELECT_MODE,
-        EditorAction.CLIPS,
+        EditorAction.CLIPS, EditorAction.PASTE_IMAGE,
         -> null
     }
 }
