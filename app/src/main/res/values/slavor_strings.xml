@@ -10,5 +10,6 @@
     <string name="image_loading">Preparing image…</string>
     <string name="image_paste_attempted">Image copied to clipboard; paste requested.</string>
     <string name="image_paste_failed">This application did not accept the image.</string>
+    <string name="image_already_pasted">Image already pasted.</string>
     <string name="image_sensitive">Sensitive clipboard image not pasted.</string>
 </resources>
