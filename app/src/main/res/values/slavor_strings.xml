@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="action_paste_image">Paste image / latest screenshot</string>
+    <string name="image_choose_folder">Choose the Screenshots folder (usually DCIM/Screenshots)</string>
+    <string name="image_folder_ready">Folder saved. Return to your chat and tap the image button again.</string>
+    <string name="image_folder_unavailable">Cannot read the folder. Please choose Screenshots again.</string>
+    <string name="image_none_found">No image found in the screenshot folder.</string>
+    <string name="image_private">Image paste is disabled in private or raw fields.</string>
+    <string name="image_read_failed">Could not read the image.</string>
+    <string name="image_loading">Preparing image…</string>
+    <string name="image_paste_attempted">Image copied to clipboard; paste requested.</string>
+    <string name="image_paste_failed">This application did not accept the image.</string>
+    <string name="image_sensitive">Sensitive clipboard image not pasted.</string>
+</resources>
