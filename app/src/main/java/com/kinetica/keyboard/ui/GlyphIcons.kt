@@ -88,6 +88,7 @@ internal class GlyphIcons(private val context: Context) {
             EditorAction.TOGGLE_AUTOSPACE -> R.drawable.ic_action_space_bar
             EditorAction.UNDO -> R.drawable.ic_action_undo
             EditorAction.REDO -> R.drawable.ic_action_redo
+            EditorAction.PASTE_IMAGE -> R.drawable.ic_action_paste_image
             EditorAction.PASTE -> R.drawable.ic_action_content_paste
             EditorAction.COPY -> R.drawable.ic_action_content_copy
             EditorAction.CUT -> R.drawable.ic_action_content_cut
