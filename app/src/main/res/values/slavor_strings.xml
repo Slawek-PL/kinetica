@@ -4,7 +4,7 @@
     <string name="image_choose_folder">Choose the Screenshots folder (usually DCIM/Screenshots)</string>
     <string name="image_folder_ready">Folder saved. Return to your chat and tap the image button again.</string>
     <string name="image_folder_unavailable">Cannot read the folder. Please choose Screenshots again.</string>
-    <string name="image_none_found">No image found in the screenshot folder.</string>
+    <string name="image_none_found">No screenshot from the last 10 seconds.</string>
     <string name="image_private">Image paste is disabled in private or raw fields.</string>
     <string name="image_read_failed">Could not read the image.</string>
     <string name="image_loading">Preparing image…</string>
