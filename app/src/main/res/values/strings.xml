@@ -908,4 +908,5 @@
     <string name="color_hex_error_bad">%1$s is not a colour: six digits, 0 to 9 or A to F</string>
     <string name="pref_theme_color_title">Custom theme colour</string>
     <string name="pref_theme_color_summary">The colour the custom palette is built from</string>
+    <string name="action_paste_image">Paste image</string>
 </resources>
