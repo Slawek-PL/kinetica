@@ -29,6 +29,7 @@ import android.view.KeyCharacterMap
 import android.view.KeyEvent
 import android.view.inputmethod.ExtractedTextRequest
 import android.view.inputmethod.InputConnection
+import android.view.inputmethod.InputContentInfo
 import com.kinetica.keyboard.engine.DecodeTrace
 import com.kinetica.keyboard.keys.KeyCombo
 
@@ -206,6 +207,26 @@ class InputConnectionHelper(
 
     fun performEditorAction(actionId: Int): Boolean =
         connection()?.performEditorAction(actionId) ?: false
+
+    /** Opaque identity for work staged asynchronously. Never hand the connection to callers. */
+    internal fun editorToken(): Any? = if (raw()) null else connection()
+
+    internal fun isSameEditor(token: Any): Boolean = !raw() && connection() === token
+
+    /** Rich paste is an explicit action, never a raw-field key or a text-history mutation. */
+    internal fun commitImage(token: Any, content: InputContentInfo): Boolean {
+        if (raw()) return false
+        val ic = connection() ?: return false
+        if (ic !== token) return false
+        return ic.commitContent(content, InputConnection.INPUT_CONTENT_GRANT_READ_URI_PERMISSION, null)
+    }
+
+    internal fun pasteImage(token: Any): Boolean {
+        if (raw()) return false
+        val ic = connection() ?: return false
+        if (ic !== token) return false
+        return ic.performContextMenuAction(android.R.id.paste)
+    }
 
     /** Context-menu editor actions (android.R.id.paste / selectAll / ...). */
     fun performContextMenuAction(id: Int): Boolean =
