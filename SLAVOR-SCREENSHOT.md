@@ -1,0 +1,12 @@
+# Kinetica DEV – screenshot paste (Slavor test)
+
+Based on upstream Kinetica 3.3.0, GPL-3.0-or-later. The input and prediction engines are unchanged.
+
+- The new optional **Paste image / latest screenshot** shortcut is in Suggestion bar → Shortcuts in the suggestion bar. Move it near the top so it fits. The usual Paste action remains unchanged.
+- The explicit image shortcut first reads an image URI already in the system clipboard. Otherwise it reads the newest screenshot from a user-selected Screenshots directory. The first run without a clipboard image opens the Android folder picker. Select the actual Screenshots folder, return to the editor and tap the image button again.
+- Only that folder is granted; no broad media access or network permission has been added.
+- An image is staged in private cache and passed to the current editor via Android rich content when the editor advertises support. If not, it is copied to the system clipboard and a Paste request is made. The latter can replace the clipboard. Neither route presses Send. The cache prunes files older than 24 hours on the next image staging.
+- An app may reject rich content or clipboard images. Real-device verification is required. Private/password and raw editors are excluded.
+
+This is an experimental modification, not a published upstream release.
+Build with `./gradlew assembleDebug`. Debug installs next to the original app as Kinetica DEV.
