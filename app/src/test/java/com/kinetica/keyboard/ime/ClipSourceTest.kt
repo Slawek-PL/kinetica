@@ -127,6 +127,27 @@ class ClipSourceTest {
     }
 
     @Test
+    fun successfulImageIsNotPastedTwiceButANewCaptureCanProceed() {
+        assertTrue(ImagePasteOnce.duplicate("capture1", "hash1", "capture1", "hash1", null))
+        assertFalse(ImagePasteOnce.duplicate("capture2", "hash1", "capture1", "hash1", null))
+        assertTrue(ImagePasteOnce.duplicate(null, "hash1", "capture1", "hash1", null))
+        assertTrue(ImagePasteOnce.duplicate("capture1", "hash1", null, null, "hash1"))
+        assertTrue(ImagePasteOnce.duplicate(null, "hash1", null, null, "hash1"))
+        assertFalse(ImagePasteOnce.duplicate(null, "hash2", "capture1", "hash1", "hash1"))
+    }
+
+    @Test
+    fun onlySuccessfulDeliveryConsumesTheImage() {
+        val image = ImeSources.declaring("internal class ScreenshotPaste(").text
+        val delivery = body(image, "private fun deliver(")
+        val guard = delivery.indexOf("if (alreadyPasted(image))")
+        assertTrue(guard >= 0 && guard < delivery.indexOf("ime.ich.commitImage("))
+        assertTrue(delivery.contains("var delivered = committed"))
+        assertTrue(delivery.contains("delivered = ime.ich.pasteImage(target)"))
+        assertTrue(delivery.contains("if (delivered) rememberPasted(image)"))
+    }
+
+    @Test
     fun noPaneAndNoPasteInAPasswordField() {
         val open = body(keeper, "fun open(src: String)")
         assertTrue(open.contains("val pane = ClipIntake.paneFor(ime.editorState.privateMode, ime.config.clipHistory)"))
