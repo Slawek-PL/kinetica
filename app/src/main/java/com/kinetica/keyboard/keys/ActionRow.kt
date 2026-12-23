@@ -54,6 +54,7 @@ object ActionRow {
         EditorAction.UNDO,
         EditorAction.REDO,
         EditorAction.PASTE,
+        EditorAction.PASTE_IMAGE,
         EditorAction.COPY,
         EditorAction.CUT,
         EditorAction.SELECT_ALL,
@@ -165,6 +166,7 @@ object ActionRow {
         // Four ways out of the middle, as the page's arrows go; a dotted box, the selection's.
         EditorAction.EDIT_PAGE -> "\u2725"
         EditorAction.SELECT_MODE -> "\u2B1A"
+        EditorAction.PASTE_IMAGE -> "▧"
         EditorAction.CLIPS -> "⎘≡"            // paste's symbol and a list
     }
 
@@ -318,6 +320,7 @@ object ActionRow {
         // panel in its own place.
         EditorAction.SETTINGS, EditorAction.DICTATE, EditorAction.CASE_LOWER, EditorAction.CASE_TITLE,
         EditorAction.CASE_UPPER, EditorAction.EMOJI_SEARCH, EditorAction.EDIT_PAGE, EditorAction.CLIPS,
+        EditorAction.PASTE_IMAGE,
         -> null
         EditorAction.TOGGLE_AUTOSPACE -> Notice.Autospace(!before.autospace)
         EditorAction.TOGGLE_NEXT_WORD -> Notice.Toggle(action, !before.nextWord)
