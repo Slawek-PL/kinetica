@@ -52,6 +52,8 @@ import java.time.ZoneId
  */
 internal class EditorCommands(private val ime: KineticaIME) {
 
+    internal val screenshotPaste = ScreenshotPaste(ime)
+
     // The shortcut rows, resolved once per config change, so the index a surface reports and
     // the row it drew cannot disagree.
     var barActions: List<EditorAction> = emptyList()
@@ -163,7 +165,7 @@ internal class EditorCommands(private val ime: KineticaIME) {
             EditorAction.BACKSPACE, EditorAction.CTRL_NEXT,
             EditorAction.CASE_LOWER, EditorAction.CASE_TITLE, EditorAction.CASE_UPPER,
             EditorAction.DICTATE, EditorAction.EMOJI_SEARCH, EditorAction.EDIT_PAGE, EditorAction.SELECT_MODE,
-            EditorAction.CLIPS,
+            EditorAction.CLIPS, EditorAction.PASTE_IMAGE,
             -> null
         }
         if (menuId == null) {
@@ -226,6 +228,7 @@ internal class EditorCommands(private val ime: KineticaIME) {
             EditorAction.EDIT_PAGE -> ime.toggleEditPage()
             EditorAction.SELECT_MODE -> setSelecting(!selecting)
             EditorAction.CLIPS -> ime.clips.toggle("action")
+            EditorAction.PASTE_IMAGE -> screenshotPaste.paste()
             // The context-menu actions, undo and redo are handled by the caller.
             else -> Unit
         }
