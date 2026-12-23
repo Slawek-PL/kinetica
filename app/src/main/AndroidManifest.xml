@@ -35,6 +35,20 @@
                 android:resource="@xml/method" />
         </service>
 
+
+        <provider
+            android:name=".ime.ScreenshotProvider"
+            android:authorities="${applicationId}.slavor.images"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/slavor_image_paths" />
+        </provider>
+        <activity
+            android:name=".settings.ScreenshotFolderActivity"
+            android:exported="false" />
+
         <activity
             android:name=".settings.SettingsActivity"
             android:label="@string/settings_title"
